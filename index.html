@@ -2,446 +2,289 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gorlitsa — Warcraft RTS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0f141c; color: #f8fafc; user-select: none; overflow-x: hidden; }
-    .wrap { padding: 10px; max-width: 520px; margin: 0 auto; }
-    .card { background: #1a2230; border: 1px solid #2d3b52; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-    .center { text-align: center; }
-    .muted { color: #94a3b8; font-size: 12px; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; color: #fff; background: #2563eb; cursor: pointer; }
-    .btn-green { background: #16a34a; }
-    .btn-amber { background: #d97706; }
-    .btn-red { background: #dc2626; }
-    .btn-sm { padding: 7px 9px; font-size: 12px; border-radius: 8px; width: auto; }
-    .res-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    .res-item { background: #121822; border: 1px solid #263347; border-radius: 10px; padding: 6px; text-align: center; }
-    .res-name { font-size: 11px; color: #94a3b8; }
-    .res-num { font-size: 14px; font-weight: 800; margin-top: 2px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; }
-    #mapCanvas { width: 100%; height: 340px; display: block; border-radius: 12px; border: 2px solid #334155; background: #1a2d1e; touch-action: none; }
-    .toolbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .tool-btn { background: #141c28; border: 1px solid #2c3a4f; color: #e2e8f0; border-radius: 10px; padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
-    .tool-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
-    .action-panel { background: #131a24; border: 1px solid #2b394e; border-radius: 12px; padding: 10px; margin-top: 8px; min-height: 76px; }
-    .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .panel-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .log { margin-top: 8px; background: #0d1219; border: 1px solid #222e40; border-radius: 10px; padding: 8px; font-size: 11px; color: #cbd5e1; max-height: 74px; overflow-y: auto; line-height: 1.4; }
-    .hidden { display: none !important; }
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; background: #0f141c; color: #f8fafc; padding: 10px; }
+    .card { background: #1a2230; border: 1px solid #2d3b52; border-radius: 14px; padding: 14px; max-width: 520px; margin: 12px auto; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; color: #fff; background: #16a34a; cursor: pointer; }
+    .btn-blue { background: #2563eb; width: auto; padding: 8px 10px; font-size: 12px; }
+    .btn-red { background: #dc2626; width: auto; padding: 8px 10px; font-size: 12px; }
+    .res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; }
+    .res div { background: #121822; padding: 8px 4px; border-radius: 8px; font-size: 13px; }
+    canvas { width: 100%; height: 320px; display: block; border-radius: 10px; border: 2px solid #334155; background: #1a2d1e; touch-action: none; }
+    .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .info { background: #121822; padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    .hide { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="entryScreen" class="card center" style="margin-top: 24px;">
-      <div style="font-size: 38px;">🕊️⚔️</div>
-      <h2>Gorlitsa: Warcraft RTS</h2>
-      <p class="muted">Карта, рабочие, постройки и походы отрядов</p>
-      <div style="background:#121822; border-radius:10px; padding:10px; text-align:left; margin:12px 0;">
-        <div>Игрок: <strong id="playerName">Катерина$X</strong></div>
-        <div>ID: <span id="playerId">6454053578</span></div>
-        <div>Статус: <strong id="entryStatus" style="color:#4ade80;">Готово к запуску</strong></div>
-      </div>
-      <button type="button" id="startBtn" class="btn btn-green">Войти в игру</button>
+  <div id="startBox" class="card" style="text-align:center;">
+    <div style="font-size:36px;">🕊️⚔️</div>
+    <h2 style="margin:6px 0;">Gorlitsa: Warcraft RTS</h2>
+    <p style="color:#94a3b8;font-size:13px;">Игрок: <b id="pName">Катерина$X</b> | ID: <span id="pId">6454053578</span></p>
+    <button type="button" class="btn" onclick="openGame()">Войти в игру</button>
+  </div>
+
+  <div id="gameBox" class="card hide">
+    <div class="res">
+      <div>🪙 <b id="rGold">150</b></div>
+      <div>🪵 <b id="rWood">120</b></div>
+      <div>⛓️ <b id="rOre">60</b></div>
+      <div>🌾 <b id="rGrain">80</b></div>
     </div>
 
-    <div id="gameScreen" class="hidden">
-      <div class="top-bar">
-        <div>👑 <strong id="hudPlayer">Катерина$X</strong> | Лимит: <strong id="supplyText">2/10</strong></div>
-        <button type="button" class="btn-sm btn-red" style="padding:4px 8px; font-size:11px;" onclick="resetGame()">Сброс</button>
-      </div>
+    <canvas id="c" width="460" height="320"></canvas>
 
-      <div class="res-grid">
-        <div class="res-item"><div class="res-name">🪙 Золото</div><div class="res-num" id="resGold">150</div></div>
-        <div class="res-item"><div class="res-name">🪵 Дерево</div><div class="res-num" id="resWood">120</div></div>
-        <div class="res-item"><div class="res-name">⛓️ Руда</div><div class="res-num" id="resOre">60</div></div>
-        <div class="res-item"><div class="res-name">🌾 Зерно</div><div class="res-num" id="resGrain">80</div></div>
-      </div>
-
-      <canvas id="mapCanvas" width="460" height="340"></canvas>
-
-      <div class="toolbar">
-        <button type="button" class="tool-btn active" id="modeSelect" onclick="setMode('select')">🖱️ Выбор / Приказ</button>
-        <button type="button" class="tool-btn" id="modeFarm" onclick="setMode('build_farm')">🏠 Ферма<br><span style="font-weight:400;">30🪵 20🌾</span></button>
-        <button type="button" class="tool-btn" id="modeBarracks" onclick="setMode('build_barracks')">🏛️ Казарма<br><span style="font-weight:400;">60🪙 50🪵</span></button>
-        <button type="button" class="tool-btn" id="modeRoost" onclick="setMode('build_roost')">🕊️ Гнездо птиц<br><span style="font-weight:400;">50🪙 40🪵</span></button>
-      </div>
-
-      <div id="actionPanel" class="action-panel">
-        <div class="panel-title" id="panelTitle">Нажмите на юнита, постройку, ресурс или врага на карте</div>
-        <div class="panel-row" id="panelButtons"></div>
-      </div>
-
-      <div class="log" id="logBox"></div>
+    <div class="bar">
+      <button type="button" class="btn-blue" onclick="mode='select'">🖱️ Выбор/Приказ</button>
+      <button type="button" class="btn-blue" onclick="mode='farm'">🏠 Ферма (30🪵 20🌾)</button>
+      <button type="button" class="btn-blue" onclick="mode='barracks'">🏛️ Казарма (60🪙 50🪵)</button>
+      <button type="button" class="btn-blue" onclick="mode='roost'">🕊️ Гнездо (50🪙 40🪵)</button>
     </div>
+
+    <div id="cmdBox" class="info">Выберите рабочего или постройку на карте</div>
+    <div id="log" class="info" style="font-size:11px;color:#cbd5e1;max-height:70px;overflow:auto;">Карта готова.</div>
   </div>
 
   <script>
-    var playerName = "Катерина$X";
-
-    function enterGame() {
-      var entry = document.getElementById("entryScreen");
-      var game = document.getElementById("gameScreen");
-      if (entry) entry.classList.add("hidden");
-      if (game) game.classList.remove("hidden");
-      var hud = document.getElementById("hudPlayer");
-      if (hud) hud.textContent = playerName;
-      if (typeof renderPanel === "function") renderPanel();
-      if (typeof logMsg === "function") logMsg("Карта готова: выделите рабочего и нажмите на лес/золото/руду/зерно, либо выберите постройку.");
-    }
-
-    var startBtn = document.getElementById("startBtn");
-    if (startBtn) {
-      startBtn.addEventListener("click", enterGame);
-    }
-
     try {
       if (window.Telegram && window.Telegram.WebApp) {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
         var u = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
         if (u) {
-          playerName = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || playerName;
-          document.getElementById("playerName").textContent = playerName;
-          document.getElementById("playerId").textContent = u.id;
+          document.getElementById("pName").textContent = u.first_name || u.username || "Игрок";
+          document.getElementById("pId").textContent = u.id;
         }
       }
     } catch (e) {}
 
-    var buildCosts = {
-      farm:     { gold: 0,  wood: 30, ore: 0,  grain: 20, label: "Ферма",      icon: "🏠", supplyAdd: 6 },
-      barracks: { gold: 60, wood: 50, ore: 10, grain: 0,  label: "Казармы",    icon: "🏛️", supplyAdd: 0 },
-      roost:    { gold: 50, wood: 40, ore: 0,  grain: 15, label: "Гнездо птиц", icon: "🕊️", supplyAdd: 0 }
-    };
+    var res = { gold: 150, wood: 120, ore: 60, grain: 80 };
+    var nodes = [
+      { id: "gold",  t: "🪙", name: "Золото", x: 75,  y: 60 },
+      { id: "ore",   t: "⛓️", name: "Руда",   x: 155, y: 55 },
+      { id: "wood",  t: "🌲", name: "Лес",    x: 380, y: 70 },
+      { id: "grain", t: "🌾", name: "Зерно",  x: 395, y: 150 }
+    ];
+    var buildings = [{ id: "hall", t: "🏰", name: "Цитадель", x: 115, y: 165 }];
+    var units = [
+      { id: "w1", type: "worker", t: "👷", x: 95,  y: 125, tx: null, ty: null, node: null, enemy: null, carry: 0, cType: null, timer: 0, hp: 30, atk: 3, spd: 45 },
+      { id: "w2", type: "worker", t: "👷", x: 145, y: 125, tx: null, ty: null, node: null, enemy: null, carry: 0, cType: null, timer: 0, hp: 30, atk: 3, spd: 45 }
+    ];
+    var enemies = [
+      { id: "e1", t: "🐺", name: "Разбойники", x: 345, y: 255, hp: 60,  atk: 8,  g: 50,  w: 35 },
+      { id: "e2", t: "🧌", name: "Орки",       x: 405, y: 275, hp: 130, atk: 15, g: 110, w: 70 }
+    ];
+    var selUnits = ["w1"];
+    var selBuild = null;
+    var mode = "select";
+    var ghost = null;
+    var dragging = false;
 
-    var unitSpecs = {
-      worker:  { name: "Рабочий",        icon: "👷", gold: 25, wood: 10, ore: 0,  grain: 10, hp: 30, atk: 3,  speed: 44, supply: 1 },
-      footman: { name: "Пехотинец",      icon: "🗡️", gold: 45, wood: 15, ore: 10, grain: 10, hp: 75, atk: 12, speed: 48, supply: 2 },
-      archer:  { name: "Лучник",         icon: "🏹", gold: 60, wood: 35, ore: 15, grain: 10, hp: 55, atk: 18, speed: 52, supply: 2 },
-      bird:    { name: "Боевая горлица", icon: "🕊️", gold: 55, wood: 20, ore: 10, grain: 15, hp: 65, atk: 22, speed: 70, supply: 2 }
-    };
+    function addLog(s) {
+      var el = document.getElementById("log");
+      el.innerHTML = "<div>• " + s + "</div>" + el.innerHTML;
+    }
 
-    function createInitialState() {
-      return {
-        res: { gold: 150, wood: 120, ore: 60, grain: 80 },
-        nodes: [
-          { id: "g1", type: "gold",  label: "Золото", icon: "🪙", x: 75,  y: 65 },
-          { id: "o1", type: "ore",   label: "Руда",   icon: "⛓️", x: 155, y: 55 },
-          { id: "w1", type: "wood",  label: "Лес",    icon: "🌲", x: 380, y: 75 },
-          { id: "f1", type: "grain", label: "Зерно",  icon: "🌾", x: 395, y: 155 }
-        ],
-        buildings: [
-          { id: "b_hall", type: "hall", label: "Цитадель", icon: "🏰", x: 120, y: 165 }
-        ],
-        units: [
-          { id: "u1", type: "worker", x: 95,  y: 125, tx: null, ty: null, targetNodeId: null, targetEnemyId: null, hp: 30, carry: 0, carryType: null, gatherTimer: 0 },
-          { id: "u2", type: "worker", x: 145, y: 125, tx: null, ty: null, targetNodeId: null, targetEnemyId: null, hp: 30, carry: 0, carryType: null, gatherTimer: 0 }
-        ],
-        enemies: [
-          { id: "e1", name: "Разбойники", icon: "🐺", x: 345, y: 265, hp: 65,  atk: 8,  rewardGold: 55,  rewardWood: 35, rewardOre: 20 },
-          { id: "e2", name: "Клан орков", icon: "🧌", x: 405, y: 285, hp: 140, atk: 16, rewardGold: 110, rewardWood: 70, rewardOre: 50 }
-        ],
-        selectedUnits: ["u1"],
-        selectedBuildingId: null,
-        mode: "select",
-        ghostPos: null,
-        draggingGhost: false,
-        boxStart: null,
-        boxEnd: null
+    function openGame() {
+      document.getElementById("startBox").className = "card hide";
+      document.getElementById("gameBox").className = "card";
+      renderCmd();
+    }
+
+    function hire(kind) {
+      var costs = {
+        worker:  { gold: 25, wood: 10, grain: 10, t: "👷", name: "Рабочий",  hp: 30, atk: 3,  spd: 45 },
+        footman: { gold: 45, wood: 15, grain: 10, t: "🗡️", name: "Пехотинец", hp: 75, atk: 12, spd: 48 },
+        bird:    { gold: 55, wood: 20, grain: 15, t: "🕊️", name: "Горлица",    hp: 65, atk: 20, spd: 68 }
       };
-    }
-
-    var state = createInitialState();
-    try {
-      var saved = JSON.parse(localStorage.getItem("gorlitsa_rts_v3") || "null");
-      if (saved && saved.res && saved.units && saved.buildings) {
-        state = Object.assign(createInitialState(), saved);
+      var c = costs[kind];
+      if (res.gold < c.gold || res.wood < c.wood || res.grain < c.grain) {
+        addLog("Не хватает ресурсов для найма.");
+        return;
       }
-    } catch (e) {}
-
-    function saveGame() {
-      try { localStorage.setItem("gorlitsa_rts_v3", JSON.stringify(state)); } catch (e) {}
+      res.gold -= c.gold; res.wood -= c.wood; res.grain -= c.grain;
+      var b = buildings.find(function(x){return x.id === selBuild;}) || buildings[0];
+      var id = "u" + Date.now();
+      units.push({ id: id, type: kind, t: c.t, x: b.x, y: b.y + 24, tx: null, ty: null, node: null, enemy: null, carry: 0, cType: null, timer: 0, hp: c.hp, atk: c.atk, spd: c.spd });
+      selUnits = [id];
+      addLog("Нанят: " + c.t + " " + c.name);
+      renderCmd();
     }
 
-    function logMsg(msg) {
-      var box = document.getElementById("logBox");
-      if (!box) return;
-      var t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      box.innerHTML = "<div>[" + t + "] " + msg + "</div>" + box.innerHTML;
-    }
-
-    function resetGame() {
-      try { localStorage.removeItem("gorlitsa_rts_v3"); } catch (e) {}
-      state = createInitialState();
-      logMsg("Новая карта загружена.");
-      renderPanel();
-      saveGame();
-    }
-
-    function setMode(m) {
-      state.mode = m;
-      state.ghostPos = m.indexOf("build_") === 0 ? { x: 230, y: 170 } : null;
-      ["select", "build_farm", "build_barracks", "build_roost"].forEach(function(id) {
-        var mapId = id === "select" ? "modeSelect" : id === "build_farm" ? "modeFarm" : id === "build_barracks" ? "modeBarracks" : "modeRoost";
-        document.getElementById(mapId).classList.toggle("active", state.mode === id);
+    function sendWork(nid) {
+      var n = nodes.find(function(x){return x.id === nid;});
+      units.forEach(function(u){
+        if (selUnits.indexOf(u.id) !== -1 && u.type === "worker") {
+          u.node = n.id; u.enemy = null; u.tx = n.x; u.ty = n.y;
+        }
       });
-      renderPanel();
+      addLog("Рабочие отправлены на " + n.name);
     }
 
-    function getSupplyMax() {
-      var max = 10;
-      state.buildings.forEach(function(b) {
-        if (b.type === "farm") max += buildCosts.farm.supplyAdd;
+    function sendRaid(eid) {
+      var e = enemies.find(function(x){return x.id === eid;});
+      units.forEach(function(u){
+        if (selUnits.indexOf(u.id) !== -1 && u.type !== "worker") {
+          u.enemy = e.id; u.node = null; u.tx = e.x - 14; u.ty = e.y;
+        }
       });
-      return max;
+      addLog("Отряд выдвинулся на " + e.name);
     }
 
-    function getSupplyUsed() {
-      return state.units.reduce(function(sum, u) {
-        return sum + ((unitSpecs[u.type] && unitSpecs[u.type].supply) || 1);
-      }, 0);
-    }
-
-    function canAfford(cost) {
-      return state.res.gold >= (cost.gold || 0) &&
-             state.res.wood >= (cost.wood || 0) &&
-             state.res.ore  >= (cost.ore  || 0) &&
-             state.res.grain>= (cost.grain|| 0);
-    }
-
-    function payCost(cost) {
-      state.res.gold  -= (cost.gold  || 0);
-      state.res.wood  -= (cost.wood  || 0);
-      state.res.ore   -= (cost.ore   || 0);
-      state.res.grain -= (cost.grain || 0);
-    }
-
-    function placeBuildingAt(x, y) {
-      var bType = state.mode.replace("build_", "");
-      var cost = buildCosts[bType];
-      if (!cost) return;
-      if (!canAfford(cost)) {
-        logMsg("Не хватает ресурсов для «" + cost.label + "».");
+    function renderCmd() {
+      var box = document.getElementById("cmdBox");
+      if (selBuild) {
+        var b = buildings.find(function(x){return x.id === selBuild;});
+        if (b && b.id === "hall") box.innerHTML = b.t + " Цитадель: <button class='btn-blue' onclick=\"hire('worker')\">+👷 Рабочий (25🪙 10🪵 10🌾)</button>";
+        else if (b && b.type === "barracks") box.innerHTML = b.t + " Казарма: <button class='btn-blue' onclick=\"hire('footman')\">+🗡️ Пехотинец (45🪙 15🪵 10🌾)</button>";
+        else if (b && b.type === "roost") box.innerHTML = b.t + " Гнездо: <button class='btn-blue' onclick=\"hire('bird')\">+🕊️ Горлица (55🪙 20🪵 15🌾)</button>";
+        else box.innerHTML = "🏠 Ферма построена";
         return;
       }
-      payCost(cost);
-      var id = "b_" + Date.now() + "_" + Math.floor(Math.random() * 100);
-      state.buildings.push({ id: id, type: bType, label: cost.label, icon: cost.icon, x: x, y: y });
-      state.selectedBuildingId = id;
-      state.selectedUnits = [];
-      logMsg("Построено: " + cost.icon + " " + cost.label + ".");
-      setMode("select");
-      saveGame();
+      if (selUnits.length > 0) {
+        var s = units.filter(function(u){return selUnits.indexOf(u.id) !== -1;});
+        var h = "Выделено: " + s.map(function(u){return u.t;}).join(" ") + " ";
+        if (s.some(function(u){return u.type === "worker";})) {
+          h += "<button class='btn-blue' onclick=\"sendWork('wood')\">🌲 Лес</button> <button class='btn-blue' onclick=\"sendWork('gold')\">🪙 Золото</button> <button class='btn-blue' onclick=\"sendWork('ore')\">⛓️ Руда</button> <button class='btn-blue' onclick=\"sendWork('grain')\">🌾 Зерно</button> ";
+        }
+        if (s.some(function(u){return u.type !== "worker";})) {
+          enemies.forEach(function(e){
+            h += "<button class='btn-red' onclick=\"sendRaid('" + e.id + "')\">⚔️ " + e.name + " (" + e.hp + ")</button> ";
+          });
+        }
+        box.innerHTML = h;
+        return;
+      }
+      box.innerHTML = "Нажмите на юнита или постройку на карте";
     }
 
-    function hireFromBuilding(uType) {
-      var spec = unitSpecs[uType];
-      if (!spec) return;
-      if (getSupplyUsed() + spec.supply > getSupplyMax()) {
-        logMsg("Не хватает лимита! Постройте 🏠 Ферму.");
-        return;
-      }
-      if (!canAfford(spec)) {
-        logMsg("Не хватает ресурсов на юнита «" + spec.name + "».");
-        return;
-      }
-      var b = state.buildings.find(function(item) { return item.id === state.selectedBuildingId; }) || state.buildings[0];
-      payCost(spec);
-      var uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      state.units.push({
-        id: uid,
-        type: uType,
-        x: b.x + (Math.random() * 24 - 12),
-        y: b.y + 26,
-        tx: null,
-        ty: null,
-        targetNodeId: null,
-        targetEnemyId: null,
-        hp: spec.hp,
-        carry: 0,
-        carryType: null,
-        gatherTimer: 0
+    var cvs = document.getElementById("c");
+    var ctx = cvs.getContext("2d");
+
+    function pos(ev) {
+      var r = cvs.getBoundingClientRect();
+      var cx = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+      var cy = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+      return { x: ((cx - r.left) / r.width) * cvs.width, y: ((cy - r.top) / r.height) * cvs.height };
+    }
+
+    cvs.addEventListener("pointerdown", function(ev){
+      var p = pos(ev);
+      if (mode !== "select") { ghost = p; dragging = true; return; }
+      var hu = units.find(function(u){return Math.hypot(u.x - p.x, u.y - p.y) < 18;});
+      if (hu) { selUnits = [hu.id]; selBuild = null; renderCmd(); return; }
+      var hb = buildings.find(function(b){return Math.hypot(b.x - p.x, b.y - p.y) < 24;});
+      if (hb) { selBuild = hb.id; selUnits = []; renderCmd(); return; }
+      selUnits.forEach(function(id, i){
+        var u = units.find(function(x){return x.id === id;});
+        if (u) { u.tx = p.x + (i % 3 - 1) * 12; u.ty = p.y + Math.floor(i / 3) * 12; u.node = null; u.enemy = null; }
       });
-      state.selectedUnits = [uid];
-      logMsg("Нанят " + spec.icon + " " + spec.name + "!");
-      renderPanel();
-      saveGame();
-    }
-
-    function orderSelectedToNode(nodeId) {
-      var node = state.nodes.find(function(n) { return n.id === nodeId; });
-      if (!node) return;
-      var workers = state.units.filter(function(u) { return state.selectedUnits.indexOf(u.id) !== -1 && u.type === "worker"; });
-      if (workers.length === 0) {
-        logMsg("Выделите хотя бы одного 👷 Рабочего для добычи ресурсов.");
-        return;
-      }
-      workers.forEach(function(w) {
-        w.targetNodeId = node.id;
-        w.targetEnemyId = null;
-        w.tx = node.x;
-        w.ty = node.y;
-      });
-      logMsg("👷 Рабочие направлены на «" + node.label + "» (" + node.icon + ").");
-      renderPanel();
-    }
-
-    function orderSelectedToEnemy(enemyId) {
-      var enemy = state.enemies.find(function(e) { return e.id === enemyId; });
-      if (!enemy) return;
-      var fighters = state.units.filter(function(u) { return state.selectedUnits.indexOf(u.id) !== -1 && u.type !== "worker"; });
-      if (fighters.length === 0) {
-        logMsg("Выделите воинов или 🕊️ боевых птиц для похода на врага!");
-        return;
-      }
-      fighters.forEach(function(f) {
-        f.targetEnemyId = enemy.id;
-        f.targetNodeId = null;
-        f.tx = enemy.x - 16;
-        f.ty = enemy.y;
-      });
-      logMsg("⚔️ Отряд выдвинулся в поход на «" + enemy.name + "»!");
-      renderPanel();
-    }
-
-    function orderSelectedMove(x, y) {
-      if (state.selectedUnits.length === 0) return;
-      state.selectedUnits.forEach(function(uid, idx) {
-        var u = state.units.find(function(item) { return item.id === uid; });
-        if (!u) return;
-        u.tx = x + (idx % 3 - 1) * 14;
-        u.ty = y + Math.floor(idx / 3) * 14;
-        u.targetNodeId = null;
-        u.targetEnemyId = null;
-      });
-    }
-
-    var canvas = document.getElementById("mapCanvas");
-    var ctx = canvas.getContext("2d");
-
-    function getCanvasPos(evt) {
-      var rect = canvas.getBoundingClientRect();
-      var clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
-      var clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * canvas.width,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
-      };
-    }
-
-    canvas.addEventListener("pointerdown", function(e) {
-      var pos = getCanvasPos(e);
-      if (state.mode.indexOf("build_") === 0) {
-        state.ghostPos = pos;
-        state.draggingGhost = true;
-        return;
-      }
-      var hitEnemy = state.enemies.find(function(en) { return Math.hypot(en.x - pos.x, en.y - pos.y) < 24; });
-      if (hitEnemy && state.selectedUnits.some(function(id) {
-        var u = state.units.find(function(x) { return x.id === id; });
-        return u && u.type !== "worker";
-      })) {
-        orderSelectedToEnemy(hitEnemy.id);
-        return;
-      }
-      var hitNode = state.nodes.find(function(nd) { return Math.hypot(nd.x - pos.x, nd.y - pos.y) < 24; });
-      if (hitNode && state.selectedUnits.some(function(id) {
-        var u = state.units.find(function(x) { return x.id === id; });
-        return u && u.type === "worker";
-      })) {
-        orderSelectedToNode(hitNode.id);
-        return;
-      }
-      var hitUnit = state.units.find(function(u) { return Math.hypot(u.x - pos.x, u.y - pos.y) < 18; });
-      if (hitUnit) {
-        state.selectedBuildingId = null;
-        state.selectedUnits = [hitUnit.id];
-        renderPanel();
-        return;
-      }
-      var hitBuild = state.buildings.find(function(b) { return Math.hypot(b.x - pos.x, b.y - pos.y) < 24; });
-      if (hitBuild) {
-        state.selectedBuildingId = hitBuild.id;
-        state.selectedUnits = [];
-        renderPanel();
-        return;
-      }
-      if (state.selectedUnits.length > 0) {
-        orderSelectedMove(pos.x, pos.y);
-      } else {
-        state.boxStart = pos;
-        state.boxEnd = pos;
-      }
     });
 
-    canvas.addEventListener("pointermove", function(e) {
-      var pos = getCanvasPos(e);
-      if (state.mode.indexOf("build_") === 0 && state.draggingGhost) {
-        state.ghostPos = pos;
-      } else if (state.boxStart) {
-        state.boxEnd = pos;
-      }
+    cvs.addEventListener("pointermove", function(ev){
+      if (dragging && mode !== "select") ghost = pos(ev);
     });
 
-    window.addEventListener("pointerup", function() {
-      if (state.mode.indexOf("build_") === 0 && state.draggingGhost && state.ghostPos) {
-        state.draggingGhost = false;
-        placeBuildingAt(state.ghostPos.x, state.ghostPos.y);
-      }
-      if (state.boxStart && state.boxEnd) {
-        var minX = Math.min(state.boxStart.x, state.boxEnd.x);
-        var maxX = Math.max(state.boxStart.x, state.boxEnd.x);
-        var minY = Math.min(state.boxStart.y, state.boxEnd.y);
-        var maxY = Math.max(state.boxStart.y, state.boxEnd.y);
-        if (Math.hypot(maxX - minX, maxY - minY) > 10) {
-          var picked = state.units.filter(function(u) {
-            return u.x >= minX && u.x <= maxX && u.y >= minY && u.y <= maxY;
-          }).map(function(u) { return u.id; });
-          if (picked.length > 0) {
-            state.selectedUnits = picked;
-            state.selectedBuildingId = null;
-            renderPanel();
-          }
+    window.addEventListener("pointerup", function(){
+      if (dragging && mode !== "select" && ghost) {
+        var bCost = {
+          farm:     { wood: 30, grain: 20, t: "🏠", name: "Ферма" },
+          barracks: { gold: 60, wood: 50,  t: "🏛️", name: "Казарма" },
+          roost:    { gold: 50, wood: 40,  t: "🕊️", name: "Гнездо" }
+        }[mode];
+        if (res.gold >= (bCost.gold || 0) && res.wood >= (bCost.wood || 0) && res.grain >= (bCost.grain || 0)) {
+          res.gold -= (bCost.gold || 0); res.wood -= (bCost.wood || 0); res.grain -= (bCost.grain || 0);
+          var bid = "b" + Date.now();
+          buildings.push({ id: bid, type: mode, t: bCost.t, name: bCost.name, x: ghost.x, y: ghost.y });
+          selBuild = bid; selUnits = [];
+          addLog("Построено: " + bCost.t + " " + bCost.name);
+          renderCmd();
+        } else {
+          addLog("Не хватает ресурсов для постройки.");
         }
       }
-      state.boxStart = null;
-      state.boxEnd = null;
+      dragging = false; ghost = null; mode = "select";
     });
 
-    function renderPanel() {
-      var titleEl = document.getElementById("panelTitle");
-      var btnsEl = document.getElementById("panelButtons");
-      if (!titleEl || !btnsEl) return;
-      btnsEl.innerHTML = "";
+    var last = performance.now();
+    function tick(now) {
+      var dt = Math.min(0.1, (now - last) / 1000); last = now;
+      var hall = buildings[0];
 
-      if (state.mode.indexOf("build_") === 0) {
-        var b = buildCosts[state.mode.replace("build_", "")];
-        titleEl.textContent = "Перетащите " + b.icon + " " + b.label + " на карте и отпустите палец";
-        btnsEl.innerHTML = '<button type="button" class="btn-sm btn-red" onclick="setMode(\'select\')">Отмена</button>';
-        return;
-      }
-
-      if (state.selectedBuildingId) {
-        var build = state.buildings.find(function(item) { return item.id === state.selectedBuildingId; });
-        if (build) {
-          titleEl.textContent = build.icon + " " + build.label + " — найм юнитов";
-          if (build.type === "hall") {
-            btnsEl.innerHTML = '<button type="button" class="btn-sm btn-green" onclick="hireFromBuilding(\'worker\')">👷 Рабочий (25🪙 10🪵 10🌾)</button>';
-          } else if (build.type === "barracks") {
-            btnsEl.innerHTML =
-              '<button type="button" class="btn-sm btn-green" onclick="hireFromBuilding(\'footman\')">🗡️ Пехотинец (45🪙 15🪵 10⛓️)</button>' +
-              '<button type="button" class="btn-sm" onclick="hireFromBuilding(\'archer\')">🏹 Лучник (60🪙 35🪵 15⛓️)</button>';
-          } else if (build.type === "roost") {
-            btnsEl.innerHTML = '<button type="button" class="btn-sm btn-amber" onclick="hireFromBuilding(\'bird\')">🕊️ Боевая горлица (55🪙 20🪵 15🌾)</button>';
-          } else {
-            btnsEl.innerHTML = '<span class="muted">Увеличивает лимит армии на +' + buildCosts.farm.supplyAdd + '.</span>';
+      units.forEach(function(u){
+        if (u.type === "worker" && u.node) {
+          var n = nodes.find(function(x){return x.id === u.node;});
+          if (n) {
+            if (!u.carry) {
+              var d = Math.hypot(n.x - u.x, n.y - u.y);
+              if (d > 14) { u.x += ((n.x - u.x)/d)*u.spd*dt; u.y += ((n.y - u.y)/d)*u.spd*dt; }
+              else { u.timer += dt; if (u.timer >= 1.2) { u.timer = 0; u.carry = 6; u.cType = n.id; } }
+            } else {
+              var db = Math.hypot(hall.x - u.x, hall.y - u.y);
+              if (db > 18) { u.x += ((hall.x - u.x)/db)*u.spd*dt; u.y += ((hall.y - u.y)/db)*u.spd*dt; }
+              else { res[u.cType] += u.carry; u.carry = 0; }
+            }
+            return;
           }
-          return;
         }
-      }
+        if (u.enemy) {
+          var e = enemies.find(function(x){return x.id === u.enemy;});
+          if (!e) { u.enemy = null; }
+          else {
+            var de = Math.hypot(e.x - u.x, e.y - u.y);
+            if (de > 20) { u.x += ((e.x - u.x)/de)*u.spd*dt; u.y += ((e.y - u.y)/de)*u.spd*dt; }
+            else {
+              u.timer += dt;
+              if (u.timer >= 1) {
+                u.timer = 0; e.hp -= u.atk; u.hp -= Math.max(1, Math.floor(e.atk * 0.2));
+                if (e.hp <= 0) {
+                  res.gold += e.g; res.wood += e.w;
+                  addLog("Захвачено: " + e.name + " (+" + e.g + "🪙 +" + e.w + "🪵)");
+                  enemies = enemies.filter(function(x){return x.id !== e.id;});
+                  u.enemy = null;
+                }
+              }
+            }
+            return;
+          }
+        }
+        if (u.tx !== null && u.ty !== null) {
+          var dm = Math.hypot(u.tx - u.x, u.ty - u.y);
+          if (dm > 4) { u.x += ((u.tx - u.x)/dm)*u.spd*dt; u.y += ((u.ty - u.y)/dm)*u.spd*dt; }
+          else { u.tx = null; u.ty = null; }
+        }
+      });
+      units = units.filter(function(u){return u.hp > 0;});
 
-      if (state.selectedUnits.length > 0) {
-        var sel = state.units.filter(function(u) { return state.selectedUnits.indexOf(u.id) !== -1; });
-  
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.fillStyle = "#1a2d1e"; ctx.fillRect(0, 0, cvs.width, cvs.height);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+      nodes.forEach(function(n){ ctx.font = "22px sans-serif"; ctx.fillText(n.t, n.x, n.y); ctx.font = "10px sans-serif"; ctx.fillStyle = "#e2e8f0"; ctx.fillText(n.name, n.x, n.y + 15); });
+      buildings.forEach(function(b){
+        if (b.id === selBuild) { ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 20, 0, Math.PI*2); ctx.stroke(); }
+        ctx.font = "24px sans-serif"; ctx.fillText(b.t, b.x, b.y); ctx.font = "10px sans-serif"; ctx.fillStyle = "#bae6fd"; ctx.fillText(b.name, b.x, b.y + 16);
+      });
+      enemies.forEach(function(e){ ctx.font = "24px sans-serif"; ctx.fillText(e.t, e.x, e.y); ctx.font = "10px sans-serif"; ctx.fillStyle = "#fca5a5"; ctx.fillText(e.name + " (" + e.hp + ")", e.x, e.y + 16); });
+      units.forEach(function(u){
+        if (selUnits.indexOf(u.id) !== -1) { ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, 13, 0, Math.PI*2); ctx.stroke(); }
+        ctx.font = "18px sans-serif"; ctx.fillText(u.t, u.x, u.y);
+        if (u.carry > 0) { ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(u.x + 8, u.y - 8, 4, 0, Math.PI*2); ctx.fill(); }
+      });
+      if (ghost) { ctx.globalAlpha = 0.7; ctx.font = "26px sans-serif"; ctx.fillText("🏗️", ghost.x, ghost.y); ctx.globalAlpha = 1; }
+
+      document.getElementById("rGold").textContent = Math.floor(res.gold);
+      document.getElementById("rWood").textContent = Math.floor(res.wood);
+      document.getElementById("rOre").textContent = Math.floor(res.ore);
+      document.getElementById("rGrain").textContent = Math.floor(res.grain);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
+
