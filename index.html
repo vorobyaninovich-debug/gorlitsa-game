@@ -118,7 +118,6 @@
 </head>
 <body>
 
-  <!-- ЭКРАН 1: ВХОД В МИНИ-ПРИЛОЖЕНИЕ -->
   <div id="entryScreen" class="card center" style="margin-top: 24px;">
     <div style="font-size: 40px; margin-bottom: 6px;">🕊️</div>
     <h2>Gorlitsa: Цитадель</h2>
@@ -134,7 +133,6 @@
     <button id="startBtn" class="btn btn-green hidden" onclick="startGame()">Начать игру</button>
   </div>
 
-  <!-- ЭКРАН 2: ИГРОВОЙ ПРОЦЕСС -->
   <div id="gameScreen" class="hidden">
     <div class="card" style="padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -149,7 +147,6 @@
       </div>
     </div>
 
-    <!-- РЕСУРСЫ -->
     <div class="res-bar">
       <div class="res-box">
         <div class="muted">🪙 Золото</div>
@@ -168,20 +165,17 @@
       </div>
     </div>
 
-    <!-- РУЧНАЯ ДОБЫЧА (КАК РАБОЧИЕ В WARCRAFT) -->
     <div class="gather-grid">
       <button class="btn btn-amber btn-sm" onclick="mineGold()">⛏️ Добыть золото (+5)</button>
       <button class="btn btn-green btn-sm" onclick="chopWood()">🪓 Нарубить лес (+5)</button>
     </div>
 
-    <!-- ВКЛАДКИ -->
     <div class="tabs">
       <button class="tab active" id="tabBuild" onclick="switchTab('build')">🏰 Постройки</button>
       <button class="tab" id="tabArmy" onclick="switchTab('army')">🛡️ Казарма</button>
       <button class="tab" id="tabRaid" onclick="switchTab('raid')">⚔️ Походы</button>
     </div>
 
-    <!-- ВКЛАДКА 1: ПОСТРОЙКИ -->
     <div id="panelBuild" class="card">
       <div class="row">
         <div class="row-info">
@@ -224,7 +218,6 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 2: НАЙМ ЮНИТОВ -->
     <div id="panelArmy" class="card hidden">
       <div class="row">
         <div class="row-info">
@@ -267,7 +260,6 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 3: ПОХОДЫ И БИТВЫ -->
     <div id="panelRaid" class="card hidden">
       <div class="row">
         <div class="row-info">
@@ -300,7 +292,6 @@
       </div>
     </div>
 
-    <!-- ЖУРНАЛ СОБЫТИЙ -->
     <div class="card" style="padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <strong style="font-size:13px;">📜 Хроника цитадели</strong>
@@ -465,7 +456,6 @@
         state.wins += 1;
         addLog(`🏆 Победа над «${campName}»! Трофеи: +${rewardGold}🪙 и +${rewardWood}🪵.`);
       } else {
-        // Потеря части отряда при поражении
         if (state.footman > 0) state.footman = Math.max(0, state.footman - 1);
         else if (state.archer > 0) state.archer = Math.max(0, state.archer - 1);
         addLog(`💀 Поражение у «${campName}» (нужна сила ${enemyPower}, ваша: ${myPower}). Потерян 1 боец.`);
@@ -535,7 +525,6 @@
       document.getElementById("btnGriffin").disabled = state.barracks < 3 || state.gold < 160 || state.wood < 110 || foodUsed + 3 > foodMax;
     }
 
-    // Автодобыча ресурсов каждую секунду
     setInterval(() => {
       if (!document.getElementById("gameScreen").classList.contains("hidden")) {
         const rates = getRates();
@@ -547,3 +536,7 @@
     }, 1000);
 
     applyEntryUI();
+  </script>
+</body>
+          </html>
+    
