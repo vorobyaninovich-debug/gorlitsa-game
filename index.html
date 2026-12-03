@@ -3,353 +3,256 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gorlitsa — Стратегия</title>
+  <title>Gorlitsa — Warcraft RTS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; touch-action: none; }
     body {
       margin: 0;
-      background: #131922;
-      color: #f1f5f9;
-      padding: 14px;
+      background: #0f141c;
+      color: #f8fafc;
       user-select: none;
+      overflow-x: hidden;
     }
+    .wrap { padding: 10px; max-width: 520px; margin: 0 auto; }
     .card {
-      background: #1e2736;
-      border: 1px solid #2e3b4e;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+      background: #1a2230;
+      border: 1px solid #2d3b52;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-    h1, h2, h3 { margin: 0 0 8px 0; }
     .center { text-align: center; }
-    .muted { color: #94a3b8; font-size: 13px; }
+    .muted { color: #94a3b8; font-size: 12px; }
     .btn {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 12px;
       border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
       color: #fff;
-      background: #2b8af7;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      background: #2563eb;
+      cursor: pointer;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-green { background: #16a34a; }
     .btn-amber { background: #d97706; }
     .btn-red { background: #dc2626; }
-    .btn-sm { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
+    .btn-sm { padding: 7px 9px; font-size: 12px; border-radius: 8px; width: auto; }
 
-    .res-bar {
+    .res-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
     }
-    .res-box {
-      background: #161e2b;
-      border: 1px solid #2b384b;
-      border-radius: 12px;
-      padding: 8px;
+    .res-item {
+      background: #121822;
+      border: 1px solid #263347;
+      border-radius: 10px;
+      padding: 6px;
       text-align: center;
     }
-    .res-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
-    .res-rate { font-size: 11px; color: #4ade80; }
+    .res-name { font-size: 11px; color: #94a3b8; }
+    .res-num { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .tab {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid #2e3b4e;
-      background: #1a2230;
-      color: #cbd5e1;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab.active {
-      background: #2b8af7;
-      color: #fff;
-      border-color: #2b8af7;
-    }
-
-    .row {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #293548;
-    }
-    .row:last-child { border-bottom: none; padding-bottom: 0; }
-    .row-info { flex: 1; }
-    .row-title { font-weight: 600; font-size: 14px; }
-    .row-desc { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .row-action { width: 128px; }
-
-    .gather-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .log-box {
-      background: #11161f;
-      border: 1px solid #263244;
-      border-radius: 10px;
-      padding: 10px;
       font-size: 12px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    #mapCanvas {
+      width: 100%;
+      height: 340px;
+      display: block;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #1b2e1e;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tool-btn {
+      background: #141c28;
+      border: 1px solid #2c3a4f;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tool-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .action-panel {
+      background: #131a24;
+      border: 1px solid #2b394e;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      min-height: 76px;
+    }
+    .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .panel-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .log {
+      margin-top: 8px;
+      background: #0d1219;
+      border: 1px solid #222e40;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
       color: #cbd5e1;
-      max-height: 120px;
+      max-height: 74px;
       overflow-y: auto;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-
-  <div id="entryScreen" class="card center" style="margin-top: 24px;">
-    <div style="font-size: 40px; margin-bottom: 6px;">🕊️</div>
-    <h2>Gorlitsa: Цитадель</h2>
-    <p class="muted">Стратегия развития базы и отрядов</p>
-
-    <div style="background:#141b26; border-radius:12px; padding:12px; text-align:left; margin:14px 0;">
-      <div>Игрок: <strong id="playerName">Открыто вне Telegram</strong></div>
-      <div style="margin-top:4px;">ID: <span id="playerId">—</span></div>
-      <div style="margin-top:4px;">Статус входа: <strong id="entryStatus" style="color:#f87171;">Требуется билет</strong></div>
+  <div class="wrap">
+    <!-- ВХОД -->
+    <div id="entryScreen" class="card center" style="margin-top: 24px;">
+      <div style="font-size: 38px;">🕊️⚔️</div>
+      <h2>Gorlitsa: Warcraft RTS</h2>
+      <p class="muted">Карта, рабочие, постройки и походы отрядов</p>
+      <div style="background:#121822; border-radius:10px; padding:10px; text-align:left; margin:12px 0;">
+        <div>Игрок: <strong id="playerName">Открыто вне Telegram</strong></div>
+        <div style="margin-top:4px;">ID: <span id="playerId">—</span></div>
+        <div style="margin-top:4px;">Статус входа: <strong id="entryStatus" style="color:#f87171;">Требуется билет</strong></div>
+      </div>
+      <button id="payBtn" class="btn" onclick="unlockEntry()">Тест: Имитировать оплату входа</button>
+      <button id="startBtn" class="btn btn-green hidden" onclick="startGame()">Начать игру</button>
     </div>
 
-    <button id="payBtn" class="btn" onclick="unlockEntry()">Тест: Имитировать оплату входа</button>
-    <button id="startBtn" class="btn btn-green hidden" onclick="startGame()">Начать игру</button>
-  </div>
-
-  <div id="gameScreen" class="hidden">
-    <div class="card" style="padding:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <strong id="hudPlayer">Командир</strong>
-          <div class="muted" id="hudRank">Уровень заставы: 1</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:13px; color:#fbbf24; font-weight:700;">⚔️ Сила армии: <span id="armyPower">0</span></div>
-          <div class="muted">Побед в походах: <span id="winsCount">0</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="res-bar">
-      <div class="res-box">
-        <div class="muted">🪙 Золото</div>
-        <div class="res-val" id="goldVal">50</div>
-        <div class="res-rate" id="goldRate">+0/сек</div>
-      </div>
-      <div class="res-box">
-        <div class="muted">🪵 Дерево</div>
-        <div class="res-val" id="woodVal">30</div>
-        <div class="res-rate" id="woodRate">+0/сек</div>
-      </div>
-      <div class="res-box">
-        <div class="muted">🍖 Армия</div>
-        <div class="res-val" id="foodVal">1 / 5</div>
-        <div class="res-rate" style="color:#94a3b8;">Лимит</div>
-      </div>
-    </div>
-
-    <div class="gather-grid">
-      <button class="btn btn-amber btn-sm" onclick="mineGold()">⛏️ Добыть золото (+5)</button>
-      <button class="btn btn-green btn-sm" onclick="chopWood()">🪓 Нарубить лес (+5)</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" id="tabBuild" onclick="switchTab('build')">🏰 Постройки</button>
-      <button class="tab" id="tabArmy" onclick="switchTab('army')">🛡️ Казарма</button>
-      <button class="tab" id="tabRaid" onclick="switchTab('raid')">⚔️ Походы</button>
-    </div>
-
-    <div id="panelBuild" class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🏠 Ферма (ур. <span id="farmLvl">1</span>)</div>
-          <div class="row-desc">+5 к лимиту армии и рабочих</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnFarm" onclick="upgradeBuilding('farm')">25🪙 20🪵</button>
-        </div>
+    <!-- ИГРА -->
+    <div id="gameScreen" class="hidden">
+      <div class="top-bar">
+        <div>👑 <strong id="hudPlayer">Командир</strong> | Лимит: <strong id="supplyText">0/10</strong></div>
+        <button class="btn-sm btn-red" style="padding:4px 8px; font-size:11px;" onclick="resetGame()">Сброс</button>
       </div>
 
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">⚒️ Рудник (ур. <span id="mineLvl">0</span>)</div>
-          <div class="row-desc">+2 золота/сек автоматически</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnMine" onclick="upgradeBuilding('mine')">40🪙 30🪵</button>
-        </div>
+      <div class="res-grid">
+        <div class="res-item"><div class="res-name">🪙 Золото</div><div class="res-num" id="resGold">120</div></div>
+        <div class="res-item"><div class="res-name">🪵 Дерево</div><div class="res-num" id="resWood">100</div></div>
+        <div class="res-item"><div class="res-name">⛓️ Руда</div><div class="res-num" id="resOre">40</div></div>
+        <div class="res-item"><div class="res-name">🌾 Зерно</div><div class="res-num" id="resGrain">50</div></div>
       </div>
 
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🪚 Лесопилка (ур. <span id="millLvl">0</span>)</div>
-          <div class="row-desc">+2 дерева/сек автоматически</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnMill" onclick="upgradeBuilding('mill')">35🪙 25🪵</button>
-        </div>
+      <canvas id="mapCanvas" width="460" height="340"></canvas>
+
+      <div class="toolbar">
+        <button class="tool-btn active" id="modeSelect" onclick="setMode('select')">🖱️ Выбор / Приказ</button>
+        <button class="tool-btn" id="modeFarm" onclick="setMode('build_farm')">🏠 Ферма<br><span style="font-weight:400;">30🪵 20🌾</span></button>
+        <button class="tool-btn" id="modeBarracks" onclick="setMode('build_barracks')">🏛️ Казарма<br><span style="font-weight:400;">60🪙 50🪵</span></button>
+        <button class="tool-btn" id="modeRoost" onclick="setMode('build_roost')">🕊️ Гнездо птиц<br><span style="font-weight:400;">50🪙 40🪵</span></button>
       </div>
 
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🏛️ Казармы (ур. <span id="barracksLvl">0</span>)</div>
-          <div class="row-desc">Открывают найм лучших воинов</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnBarracks" onclick="upgradeBuilding('barracks')">60🪙 50🪵</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="panelArmy" class="card hidden">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">👷 Рабочий (<span id="workersCount">1</span>)</div>
-          <div class="row-desc">+1🪙 и +1🪵 в секунду (1🍖)</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnWorker" onclick="hireUnit('worker')">20🪙 10🪵</button>
-        </div>
+      <div id="actionPanel" class="action-panel">
+        <div class="panel-title" id="panelTitle">Нажмите на юнита, постройку, ресурс или врага на карте</div>
+        <div class="panel-row" id="panelButtons"></div>
       </div>
 
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🗡️ Пехотинец (<span id="footmenCount">0</span>)</div>
-          <div class="row-desc">Сила: 6 | Нужны Казармы 1 ур. (1🍖)</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnFootman" onclick="hireUnit('footman')">35🪙 15🪵</button>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🏹 Лучник (<span id="archersCount">0</span>)</div>
-          <div class="row-desc">Сила: 14 | Нужны Казармы 2 ур. (2🍖)</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnArcher" onclick="hireUnit('archer')">75🪙 45🪵</button>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🦅 Крылатый страж (<span id="griffinCount">0</span>)</div>
-          <div class="row-desc">Сила: 35 | Нужны Казармы 3 ур. (3🍖)</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-sm" id="btnGriffin" onclick="hireUnit('griffin')">160🪙 110🪵</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="panelRaid" class="card hidden">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🐺 Лесные разбойники</div>
-          <div class="row-desc">Сила врага: 12 | Награда: +45🪙 +30🪵</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-red btn-sm" onclick="attackCamp(12, 45, 30, 'Лесные разбойники')">В атаку!</button>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🧌 Лагерь орков</div>
-          <div class="row-desc">Сила врага: 40 | Награда: +130🪙 +90🪵</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-red btn-sm" onclick="attackCamp(40, 130, 90, 'Лагерь орков')">В атаку!</button>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="row-info">
-          <div class="row-title">🐉 Логово дракона</div>
-          <div class="row-desc">Сила врага: 110 | Награда: +380🪙 +260🪵</div>
-        </div>
-        <div class="row-action">
-          <button class="btn btn-red btn-sm" onclick="attackCamp(110, 380, 260, 'Логово дракона')">В атаку!</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="padding:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <strong style="font-size:13px;">📜 Хроника цитадели</strong>
-        <button onclick="resetProgress()" style="background:none; border:none; color:#64748b; font-size:11px; cursor:pointer;">Сбросить</button>
-      </div>
-      <div id="logBox" class="log-box"></div>
+      <div class="log" id="logBox"></div>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    let playerDisplayName = "Командир";
-
+    let playerName = "Командир";
     if (tg) {
       tg.ready();
       tg.expand();
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user) {
-        playerDisplayName = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Игрок";
-        document.getElementById("playerName").textContent = playerDisplayName;
-        document.getElementById("playerId").textContent = user.id;
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) {
+        playerName = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Игрок";
+        document.getElementById("playerName").textContent = playerName;
+        document.getElementById("playerId").textContent = u.id;
       }
     }
 
-    const defaultState = {
-      unlocked: false,
-      gold: 50,
-      wood: 30,
-      farm: 1,
-      mine: 0,
-      mill: 0,
-      barracks: 0,
-      worker: 1,
-      footman: 0,
-      archer: 0,
-      griffin: 0,
-      wins: 0
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const buildCosts = {
+      farm:     { gold: 0,  wood: 30, ore: 0,  grain: 20, label: "Ферма",      icon: "🏠", supplyAdd: 6 },
+      barracks: { gold: 60, wood: 50, ore: 10, grain: 0,  label: "Казармы",    icon: "🏛️", supplyAdd: 0 },
+      roost:    { gold: 50, wood: 40, ore: 0,  grain: 15, label: "Гнездо птиц", icon: "🕊️", supplyAdd: 0 }
     };
 
-    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem("gorlitsa_wc_v1") || "{}"));
+    const unitSpecs = {
+      worker:  { name: "Рабочий",        icon: "👷", gold: 25, wood: 10, ore: 0,  grain: 10, hp: 30, atk: 3,  speed: 42, supply: 1, isBird: false },
+      footman: { name: "Пехотинец",      icon: "🗡️", gold: 45, wood: 15, ore: 10, grain: 10, hp: 75, atk: 12, speed: 46, supply: 2, isBird: false },
+      archer:  { name: "Лучник",         icon: "🏹", gold: 60, wood: 35, ore: 15, grain: 10, hp: 55, atk: 18, speed: 50, supply: 2, isBird: false },
+      bird:    { name: "Боевая горлица", icon: "🕊️", gold: 55, wood: 20, ore: 10, grain: 15, hp: 65, atk: 22, speed: 68, supply: 2, isBird: true }
+    };
 
-    function saveState() {
-      localStorage.setItem("gorlitsa_wc_v1", JSON.stringify(state));
+    function createInitialState() {
+      return {
+        unlocked: false,
+        res: { gold: 120, wood: 100, ore: 40, grain: 60 },
+        nodes: [
+          { id: "g1", type: "gold",  label: "Золото", icon: "🪙", x: 75,  y: 65,  amount: 9999 },
+          { id: "o1", type: "ore",   label: "Руда",   icon: "⛓️", x: 155, y: 55,  amount: 9999 },
+          { id: "w1", type: "wood",  label: "Лес",    icon: "🌲", x: 380, y: 75,  amount: 9999 },
+          { id: "f1", type: "grain", label: "Зерно",  icon: "🌾", x: 395, y: 155, amount: 9999 }
+        ],
+        buildings: [
+          { id: "b_hall", type: "hall", label: "Цитадель", icon: "🏰", x: 120, y: 165 }
+        ],
+        units: [
+          { id: "u1", type: "worker", x: 95,  y: 125, tx: null, ty: null, targetNodeId: null, targetEnemyId: null, hp: 30, carry: 0, carryType: null, gatherTimer: 0 },
+          { id: "u2", type: "worker", x: 145, y: 125, tx: null, ty: null, targetNodeId: null, targetEnemyId: null, hp: 30, carry: 0, carryType: null, gatherTimer: 0 }
+        ],
+        enemies: [
+          { id: "e1", name: "Разбойники", icon: "🐺", x: 345, y: 265, hp: 65,  maxHp: 65,  atk: 8,  rewardGold: 55,  rewardWood: 35, rewardOre: 20 },
+          { id: "e2", name: "Клан орков", icon: "🧌", x: 405, y: 285, hp: 140, maxHp: 140, atk: 16, rewardGold: 110, rewardWood: 70, rewardOre: 50 }
+        ],
+        selectedUnits: ["u1"],
+        selectedBuildingId: null,
+        mode: "select",
+        ghostPos: null,
+        draggingGhost: false,
+        boxStart: null,
+        boxEnd: null
+      };
     }
 
-    function addLog(text) {
+    let state = Object.assign(createInitialState(), JSON.parse(localStorage.getItem("gorlitsa_rts_v1") || "{}"));
+
+    function saveGame() {
+      localStorage.setItem("gorlitsa_rts_v1", JSON.stringify(state));
+    }
+
+    function logMsg(msg) {
       const box = document.getElementById("logBox");
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      box.innerHTML = `<div>[${time}] ${text}</div>` + box.innerHTML;
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      box.innerHTML = `<div>[${t}] ${msg}</div>` + box.innerHTML;
     }
 
     function unlockEntry() {
       state.unlocked = true;
-      saveState();
-      applyEntryUI();
+      saveGame();
+      applyEntry();
     }
 
-    function applyEntryUI() {
+    function applyEntry() {
       if (state.unlocked) {
         document.getElementById("entryStatus").textContent = "Вход разрешён ✓";
         document.getElementById("entryStatus").style.color = "#4ade80";
@@ -361,182 +264,278 @@
     function startGame() {
       document.getElementById("entryScreen").classList.add("hidden");
       document.getElementById("gameScreen").classList.remove("hidden");
-      document.getElementById("hudPlayer").textContent = "👑 " + playerDisplayName;
-      addLog("Добро пожаловать в цитадель! Стройте фермы, рудники и нанимайте войско.");
-      updateUI();
+      document.getElementById("hudPlayer").textContent = playerName;
+      logMsg("Карта готова: выделите рабочего и нажмите на лес/золото/руду/зерно, либо выберите постройку.");
+      renderPanel();
     }
 
-    function switchTab(tab) {
-      ["build", "army", "raid"].forEach(t => {
-        document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    function resetGame() {
+      localStorage.removeItem("gorlitsa_rts_v1");
+      state = Object.assign(createInitialState(), { unlocked: true });
+      logMsg("Новая карта загружена.");
+      renderPanel();
+      saveGame();
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      state.ghostPos = m.startsWith("build_") ? { x: 230, y: 170 } : null;
+      ["select", "build_farm", "build_barracks", "build_roost"].forEach(id => {
+        const mapId = id === "select" ? "modeSelect" : id === "build_farm" ? "modeFarm" : id === "build_barracks" ? "modeBarracks" : "modeRoost";
+        document.getElementById(mapId).classList.toggle("active", state.mode === id);
+      });
+      renderPanel();
+    }
+
+    function getSupplyMax() {
+      let max = 10;
+      state.buildings.forEach(b => {
+        if (b.type === "farm") max += buildCosts.farm.supplyAdd;
+      });
+      return max;
+    }
+
+    function getSupplyUsed() {
+      return state.units.reduce((sum, u) => sum + (unitSpecs[u.type]?.supply || 1), 0);
+    }
+
+    function canAfford(cost) {
+      return state.res.gold >= (cost.gold || 0) &&
+             state.res.wood >= (cost.wood || 0) &&
+             state.res.ore  >= (cost.ore  || 0) &&
+             state.res.grain>= (cost.grain|| 0);
+    }
+
+    function payCost(cost) {
+      state.res.gold  -= (cost.gold  || 0);
+      state.res.wood  -= (cost.wood  || 0);
+      state.res.ore   -= (cost.ore   || 0);
+      state.res.grain -= (cost.grain || 0);
+    }
+
+    function placeBuildingAt(x, y) {
+      const bType = state.mode.replace("build_", "");
+      const cost = buildCosts[bType];
+      if (!cost) return;
+      if (!canAfford(cost)) {
+        logMsg(`Не хватает ресурсов для «${cost.label}».`);
+        return;
+      }
+      payCost(cost);
+      const id = "b_" + Date.now() + "_" + Math.floor(Math.random() * 100);
+      state.buildings.push({ id, type: bType, label: cost.label, icon: cost.icon, x, y });
+      state.selectedBuildingId = id;
+      state.selectedUnits = [];
+      logMsg(`Построено: ${cost.icon} ${cost.label}.`);
+      setMode("select");
+      saveGame();
+    }
+
+    function hireFromBuilding(uType) {
+      const spec = unitSpecs[uType];
+      if (!spec) return;
+      if (getSupplyUsed() + spec.supply > getSupplyMax()) {
+        logMsg("Не хватает лимита! Постройте 🏠 Ферму.");
+        return;
+      }
+      if (!canAfford(spec)) {
+        logMsg(`Не хватает ресурсов на юнита «${spec.name}».`);
+        return;
+      }
+      const b = state.buildings.find(item => item.id === state.selectedBuildingId) || state.buildings[0];
+      payCost(spec);
+      const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      state.units.push({
+        id: uid,
+        type: uType,
+        x: b.x + (Math.random() * 24 - 12),
+        y: b.y + 26,
+        tx: null,
+        ty: null,
+        targetNodeId: null,
+        targetEnemyId: null,
+        hp: spec.hp,
+        carry: 0,
+        carryType: null,
+        gatherTimer: 0
+      });
+      state.selectedUnits = [uid];
+      logMsg(`Нанят ${spec.icon} ${spec.name}!`);
+      renderPanel();
+      saveGame();
+    }
+
+    function orderSelectedToNode(nodeId) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      const workers = state.units.filter(u => state.selectedUnits.includes(u.id) && u.type === "worker");
+      if (workers.length === 0) {
+        logMsg("Выделите хотя бы одного 👷 Рабочего для добычи ресурсов.");
+        return;
+      }
+      workers.forEach(w => {
+        w.targetNodeId = node.id;
+        w.targetEnemyId = null;
+        w.tx = node.x;
+        w.ty = node.y;
+      });
+      logMsg(`👷 Рабочие направлены на «${node.label}» (${node.icon}).`);
+      renderPanel();
+    }
+
+    function orderSelectedToEnemy(enemyId) {
+      const enemy = state.enemies.find(e => e.id === enemyId);
+      if (!enemy) return;
+      const fighters = state.units.filter(u => state.selectedUnits.includes(u.id) && u.type !== "worker");
+      if (fighters.length === 0) {
+        logMsg("Выделите воинов или 🕊️ боевых птиц для похода на врага!");
+        return;
+      }
+      fighters.forEach(f => {
+        f.targetEnemyId = enemy.id;
+        f.targetNodeId = null;
+        f.tx = enemy.x - 16;
+        f.ty = enemy.y;
+      });
+      logMsg(`⚔️ Отряд выдвинулся в поход на «${enemy.name}»!`);
+      renderPanel();
+    }
+
+    function orderSelectedMove(x, y) {
+      if (state.selectedUnits.length === 0) return;
+      state.selectedUnits.forEach((uid, idx) => {
+        const u = state.units.find(item => item.id === uid);
+        if (!u) return;
+        u.tx = x + (idx % 3 - 1) * 14;
+        u.ty = y + Math.floor(idx / 3) * 14;
+        u.targetNodeId = null;
+        u.targetEnemyId = null;
       });
     }
 
-    function getFoodUsed() {
-      return state.worker * 1 + state.footman * 1 + state.archer * 2 + state.griffin * 3;
-    }
-
-    function getFoodMax() {
-      return state.farm * 5;
-    }
-
-    function getArmyPower() {
-      return state.footman * 6 + state.archer * 14 + state.griffin * 35;
-    }
-
-    function getRates() {
+    function getCanvasPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
       return {
-        gold: state.worker * 1 + state.mine * 2,
-        wood: state.worker * 1 + state.mill * 2
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
       };
     }
 
-    function getBuildingCost(type) {
-      const lvl = state[type];
-      if (type === "farm") return { gold: 25 * lvl, wood: 20 * lvl };
-      if (type === "mine") return { gold: 40 * (lvl + 1), wood: 30 * (lvl + 1) };
-      if (type === "mill") return { gold: 35 * (lvl + 1), wood: 25 * (lvl + 1) };
-      if (type === "barracks") return { gold: 60 * (lvl + 1), wood: 50 * (lvl + 1) };
-    }
+    canvas.addEventListener("pointerdown", (e) => {
+      const pos = getCanvasPos(e);
 
-    function mineGold() {
-      state.gold += 5;
-      updateUI();
-      saveState();
-    }
-
-    function chopWood() {
-      state.wood += 5;
-      updateUI();
-      saveState();
-    }
-
-    function upgradeBuilding(type) {
-      const cost = getBuildingCost(type);
-      if (state.gold < cost.gold || state.wood < cost.wood) return;
-      state.gold -= cost.gold;
-      state.wood -= cost.wood;
-      state[type] += 1;
-      const names = { farm: "Ферма", mine: "Рудник", mill: "Лесопилка", barracks: "Казармы" };
-      addLog(`🔨 Постройка «${names[type]}» улучшена до уровня ${state[type]}!`);
-      updateUI();
-      saveState();
-    }
-
-    function hireUnit(type) {
-      const specs = {
-        worker:  { gold: 20,  wood: 10,  food: 1, reqBarracks: 0, name: "Рабочий" },
-        footman: { gold: 35,  wood: 15,  food: 1, reqBarracks: 1, name: "Пехотинец" },
-        archer:  { gold: 75,  wood: 45,  food: 2, reqBarracks: 2, name: "Лучник" },
-        griffin: { gold: 160, wood: 110, food: 3, reqBarracks: 3, name: "Крылатый страж" }
-      };
-      const u = specs[type];
-      if (state.barracks < u.reqBarracks) return;
-      if (state.gold < u.gold || state.wood < u.wood) return;
-      if (getFoodUsed() + u.food > getFoodMax()) return;
-
-      state.gold -= u.gold;
-      state.wood -= u.wood;
-      state[type] += 1;
-      addLog(`🛡️ Нанят юнит: ${u.name}!`);
-      updateUI();
-      saveState();
-    }
-
-    function attackCamp(enemyPower, rewardGold, rewardWood, campName) {
-      const myPower = getArmyPower();
-      if (myPower === 0) {
-        addLog("⚠️ У вас нет боевых юнитов! Наймите солдат в Казарме.");
+      if (state.mode.startsWith("build_")) {
+        state.ghostPos = pos;
+        state.draggingGhost = true;
         return;
       }
-      if (myPower >= enemyPower) {
-        state.gold += rewardGold;
-        state.wood += rewardWood;
-        state.wins += 1;
-        addLog(`🏆 Победа над «${campName}»! Трофеи: +${rewardGold}🪙 и +${rewardWood}🪵.`);
+
+      // Проверка клика по врагу
+      const hitEnemy = state.enemies.find(en => Math.hypot(en.x - pos.x, en.y - pos.y) < 24);
+      if (hitEnemy && state.selectedUnits.some(id => {
+        const u = state.units.find(x => x.id === id);
+        return u && u.type !== "worker";
+      })) {
+        orderSelectedToEnemy(hitEnemy.id);
+        return;
+      }
+
+      // Проверка клика по ресурсу
+      const hitNode = state.nodes.find(nd => Math.hypot(nd.x - pos.x, nd.y - pos.y) < 24);
+      if (hitNode && state.selectedUnits.some(id => {
+        const u = state.units.find(x => x.id === id);
+        return u && u.type === "worker";
+      })) {
+        orderSelectedToNode(hitNode.id);
+        return;
+      }
+
+      // Проверка клика по своему юниту
+      const hitUnit = state.units.find(u => Math.hypot(u.x - pos.x, u.y - pos.y) < 18);
+      if (hitUnit) {
+        state.selectedBuildingId = null;
+        if (e.shiftKey) {
+          if (!state.selectedUnits.includes(hitUnit.id)) state.selectedUnits.push(hitUnit.id);
+        } else {
+          state.selectedUnits = [hitUnit.id];
+        }
+        renderPanel();
+        return;
+      }
+
+      // Проверка клика по постройке
+      const hitBuild = state.buildings.find(b => Math.hypot(b.x - pos.x, b.y - pos.y) < 24);
+      if (hitBuild) {
+        state.selectedBuildingId = hitBuild.id;
+        state.selectedUnits = [];
+        renderPanel();
+        return;
+      }
+
+      // Если выделены юниты — отправляем в точку или начинаем рамку выделения
+      if (state.selectedUnits.length > 0) {
+        orderSelectedMove(pos.x, pos.y);
       } else {
-        if (state.footman > 0) state.footman = Math.max(0, state.footman - 1);
-        else if (state.archer > 0) state.archer = Math.max(0, state.archer - 1);
-        addLog(`💀 Поражение у «${campName}» (нужна сила ${enemyPower}, ваша: ${myPower}). Потерян 1 боец.`);
+        state.boxStart = pos;
+        state.boxEnd = pos;
       }
-      updateUI();
-      saveState();
-    }
+    });
 
-    function resetProgress() {
-      localStorage.removeItem("gorlitsa_wc_v1");
-      state = Object.assign({}, defaultState, { unlocked: true });
-      addLog("🔄 Прогресс цитадели сброшен.");
-      updateUI();
-      saveState();
-    }
-
-    function updateUI() {
-      const rates = getRates();
-      const foodUsed = getFoodUsed();
-      const foodMax = getFoodMax();
-      const citadelLvl = Math.max(1, Math.floor((state.farm + state.mine + state.mill + state.barracks) / 2));
-
-      document.getElementById("hudRank").textContent = `Уровень заставы: ${citadelLvl}`;
-      document.getElementById("armyPower").textContent = getArmyPower();
-      document.getElementById("winsCount").textContent = state.wins;
-
-      document.getElementById("goldVal").textContent = Math.floor(state.gold);
-      document.getElementById("woodVal").textContent = Math.floor(state.wood);
-      document.getElementById("foodVal").textContent = `${foodUsed} / ${foodMax}`;
-      document.getElementById("goldRate").textContent = `+${rates.gold}/сек`;
-      document.getElementById("woodRate").textContent = `+${rates.wood}/сек`;
-
-      document.getElementById("farmLvl").textContent = state.farm;
-      document.getElementById("mineLvl").textContent = state.mine;
-      document.getElementById("millLvl").textContent = state.mill;
-      document.getElementById("barracksLvl").textContent = state.barracks;
-
-      const cFarm = getBuildingCost("farm");
-      const cMine = getBuildingCost("mine");
-      const cMill = getBuildingCost("mill");
-      const cBarr = getBuildingCost("barracks");
-
-      const btnFarm = document.getElementById("btnFarm");
-      btnFarm.textContent = `${cFarm.gold}🪙 ${cFarm.wood}🪵`;
-      btnFarm.disabled = state.gold < cFarm.gold || state.wood < cFarm.wood;
-
-      const btnMine = document.getElementById("btnMine");
-      btnMine.textContent = `${cMine.gold}🪙 ${cMine.wood}🪵`;
-      btnMine.disabled = state.gold < cMine.gold || state.wood < cMine.wood;
-
-      const btnMill = document.getElementById("btnMill");
-      btnMill.textContent = `${cMill.gold}🪙 ${cMill.wood}🪵`;
-      btnMill.disabled = state.gold < cMill.gold || state.wood < cMill.wood;
-
-      const btnBarr = document.getElementById("btnBarracks");
-      btnBarr.textContent = `${cBarr.gold}🪙 ${cBarr.wood}🪵`;
-      btnBarr.disabled = state.gold < cBarr.gold || state.wood < cBarr.wood;
-
-      document.getElementById("workersCount").textContent = state.worker;
-      document.getElementById("footmenCount").textContent = state.footman;
-      document.getElementById("archersCount").textContent = state.archer;
-      document.getElementById("griffinCount").textContent = state.griffin;
-
-      document.getElementById("btnWorker").disabled = state.gold < 20 || state.wood < 10 || foodUsed + 1 > foodMax;
-      document.getElementById("btnFootman").disabled = state.barracks < 1 || state.gold < 35 || state.wood < 15 || foodUsed + 1 > foodMax;
-      document.getElementById("btnArcher").disabled = state.barracks < 2 || state.gold < 75 || state.wood < 45 || foodUsed + 2 > foodMax;
-      document.getElementById("btnGriffin").disabled = state.barracks < 3 || state.gold < 160 || state.wood < 110 || foodUsed + 3 > foodMax;
-    }
-
-    setInterval(() => {
-      if (!document.getElementById("gameScreen").classList.contains("hidden")) {
-        const rates = getRates();
-        state.gold += rates.gold;
-        state.wood += rates.wood;
-        updateUI();
-        saveState();
+    canvas.addEventListener("pointermove", (e) => {
+      const pos = getCanvasPos(e);
+      if (state.mode.startsWith("build_") && state.draggingGhost) {
+        state.ghostPos = pos;
+      } else if (state.boxStart) {
+        state.boxEnd = pos;
       }
-    }, 1000);
+    });
 
-    applyEntryUI();
-  </script>
-</body>
-          </html>
-    
+    window.addEventListener("pointerup", (e) => {
+      if (state.mode.startsWith("build_") && state.draggingGhost && state.ghostPos) {
+        state.draggingGhost = false;
+        placeBuildingAt(state.ghostPos.x, state.ghostPos.y);
+      }
+      if (state.boxStart && state.boxEnd) {
+        const minX = Math.min(state.boxStart.x, state.boxEnd.x);
+        const maxX = Math.max(state.boxStart.x, state.boxEnd.x);
+        const minY = Math.min(state.boxStart.y, state.boxEnd.y);
+        const maxY = Math.max(state.boxStart.y, state.boxEnd.y);
+        if (Math.hypot(maxX - minX, maxY - minY) > 10) {
+          const picked = state.units.filter(u => u.x >= minX && u.x <= maxX && u.y >= minY && u.y <= maxY).map(u => u.id);
+          if (picked.length > 0) {
+            state.selectedUnits = picked;
+            state.selectedBuildingId = null;
+            renderPanel();
+          }
+        }
+      }
+      state.boxStart = null;
+      state.boxEnd = null;
+    });
+
+    function renderPanel() {
+      const titleEl = document.getElementById("panelTitle");
+      const btnsEl = document.getElementById("panelButtons");
+      btnsEl.innerHTML = "";
+
+      if (state.mode.startsWith("build_")) {
+        const b = buildCosts[state.mode.replace("build_", "")];
+        titleEl.textContent = `Перетащите ${b.icon} ${b.label} на карте и отпустите палец`;
+        btnsEl.innerHTML = `<button class="btn-sm btn-red" onclick="setMode('select')">Отмена</button>`;
+        return;
+      }
+
+      if (state.selectedBuildingId) {
+        const b = state.buildings.find(item => item.id === state.selectedBuildingId);
+        if (b) {
+          titleEl.textContent = `${b.icon} ${b.label} — выберите юнита для найма`;
+          if (b.type === "hall") {
+            btnsEl.innerHTML = `<button class="btn-sm btn-green" onclick="hireFromBuilding('worker')">👷 Рабочий (25🪙 10🪵 10🌾)</button>`;
+          } else if (b.type === "barracks") {
+            btnsEl.innerHTML = `
+              <button class="btn-sm btn-green" onclick="hireFromBuilding('footman')">🗡️ Пехотинец (45🪙 15🪵 10⛓️)</button>
+              <button class="btn-sm" onclick="hireFromBuilding('archer')">🏹 Лучник (60🪙 35🪵 15⛓️)</button>
+            `;
+          } else if (b
